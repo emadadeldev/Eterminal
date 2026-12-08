@@ -12,7 +12,10 @@ function exportConfig(args, { displayOutput, userConfig }) {
         a.download = `eterminal-backup-${Date.now()}.json`;
         document.body.append(a);
         a.click();
-        setTimeout(() => a.remove(), 100);
+        setTimeout(() => {
+            a.remove();
+            URL.revokeObjectURL(a.href);
+        }, 100);
 
     } catch (error) {
         console.error("Export failed:", error);

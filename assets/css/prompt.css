@@ -1,16 +1,38 @@
 input {
-    background: none;
-    border: none;
-    color: var(--cursor);
-    outline: none;
-    width: 955px;
-    font-family: "JetBrains Mono", monospace;
-}
-  
-.prompt {
-    color: var(--prompt);
+  flex: 1;
+  min-width: 40px;
+  background: none;
+  border: none;
+  color: var(--cursor);
+  caret-color: var(--prompt);
+  outline: none;
+  font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+  font-size: inherit;
+  line-height: 1.7;
 }
 
-#output {
-    white-space: pre-wrap;
+.input-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 28px;
+  margin-top: 4px;
 }
+
+.prompt {
+  flex: 0 0 auto;
+  color: var(--prompt);
+  font-weight: 500;
+  text-shadow: 0 0 16px rgba(121, 192, 255, 0.12);
+}
+
+.command-echo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 2px;
+  color: var(--info);
+}
+
+#output { white-space: normal; }
+#output > div { line-height: 1.68; white-space: pre-wrap; }

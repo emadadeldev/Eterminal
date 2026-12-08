@@ -2,7 +2,7 @@
 function search(args, { displayOutput, userConfig }) {
 
     if (args.length === 0 || args[0] === '-h' || args[0] === '--help') {
-        return displayOutput("Usage: Search [-g|-d|-y] <query>", "info", "1");
+        return displayOutput("        Usage: Search [-g|-d|-s|-y] <query>", "info", "1");
     }
 
     const option = args[0].toLowerCase();
@@ -33,15 +33,23 @@ function search(args, { displayOutput, userConfig }) {
             window.open(`https://youtube.com/results?search_query=${encodeURIComponent(query)}`, '_blank');
             return displayOutput(`🔍 Searching YouTube for "${query}"`, "info", "1");
 
+        case "-s":
+            query = args.slice(1).join(" ").trim();
+            if (!query) {
+                return displayOutput("Usage: Search -s <query>", "info", "1");
+            }
+            window.open(`https://www.startpage.com/sp/search?query=${encodeURIComponent(query)}`, '_blank');
+            return displayOutput(`🔍 Searching Startpage for "${query}"`, "info", "1");
+
         default:
 
             if (option.startsWith("-")) {
-                return displayOutput("Unknown option. Usage: Search [-g|-d|-y] <query>", "error", "1");
+                return displayOutput("Unknown option. Usage: Search [-g|-d|-s|-y] <query>", "error", "1");
             }
 
             query = args.join(" ").trim();
             if (!query) {
-                return displayOutput("Usage: Search [-g|-d|-y] <query>", "info", "1");
+                return displayOutput("Usage: Search [-g|-d|-s|-y] <query>", "info", "1");
             }
 
             if (userConfig.searchEngine === "startpage") {

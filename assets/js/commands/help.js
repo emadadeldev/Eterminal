@@ -15,7 +15,7 @@ function help(args, { displayOutput }) {
         "setconfig    Set config file.\n" +
         "export       Export config file.\n" +
         "import       Import config file.\n" +
-        "search       Search with engines. Usage: search [-g | -d | -s] [query]\n",
+        "search       Search with engines. Usage: search [-g | -d | -s | -y] [query]\n",
         "info",
         "1"
     );

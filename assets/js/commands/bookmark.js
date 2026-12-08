@@ -1,6 +1,6 @@
 function bookmark(args, { displayOutput }) {
 
-    if (!chrome?.bookmarks) {
+    if (typeof chrome === "undefined" || !chrome.bookmarks) {
         return displayOutput(
             "Bookmarks feature only works in browser extensions",
             "error",

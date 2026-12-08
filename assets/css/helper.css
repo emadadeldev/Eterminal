@@ -1,21 +1,51 @@
-.info {
-color: var(--info);
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-.error {
-    color: var(--error);
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-.warning {
-    color: var(--warning);
-    margin-top: 10px;
-    margin-bottom: 10px;
+.info { color: var(--info); margin: 5px 0 9px; }
+.error { color: var(--error); margin: 5px 0 9px; }
+.warning { color: var(--warning); margin: 5px 0 9px; }
+.hint { color: var(--warning); margin: 5px 0 9px; }
+
+.settings-container {
+  margin: 10px 0 14px;
+  padding: 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: rgba(22, 27, 34, 0.72);
 }
 
-.hint {
-    color: yellow;
-    margin-top: 10px;
-    margin-bottom: 10px;
+.config-textarea {
+  width: 100%;
+  min-height: 320px;
+  resize: vertical;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  background: rgba(1, 4, 9, 0.72);
+  color: var(--info);
+  font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+  font-size: inherit;
+  line-height: 1.6;
+  padding: 12px;
+  tab-size: 2;
 }
+
+.config-textarea:focus { box-shadow: 0 0 0 1px var(--prompt); }
+
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn {
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  color: var(--info);
+  background: #21262d;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn:hover { background: #30363d; }
+.btn-save { border-color: rgba(63, 185, 80, 0.5); color: #7ee787; }
+.btn-cancel { color: var(--muted); }

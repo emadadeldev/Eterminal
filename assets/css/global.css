@@ -1,111 +1,92 @@
-/* Light Mode styles */
 :root {
-  --background: #e8f0d870;
-  --prompt: black;
-  --link: #218bff;
-  --info: black;
-  --error: red;
-  --warning: orange;
-  --font-size: 15px;
-  --cursor: black;
-  --margin: 50px;
+  --background: #0d1117;
+  --panel: rgba(13, 17, 23, 0.94);
+  --panel-border: rgba(240, 246, 252, 0.10);
+  --prompt: #79c0ff;
+  --link: #58a6ff;
+  --info: #c9d1d9;
+  --muted: #8b949e;
+  --error: #ff7b72;
+  --warning: #e3b341;
+  --success: #3fb950;
+  --font-size: 14px;
+  --cursor: #f0f6fc;
+  --margin: 32px;
+  color-scheme: dark;
 }
 
-/* Dark Mode styles */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #22272e;
-    --prompt: gold;
-    --link: gold;
-    --info: whitesmoke;
-    --error: red;
-    --warning: orange;
-    --cursor: white;
-  }
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
 }
 
 body {
-  background-color: var(--background);
-  font-family: 'JetBrains Mono', monospace;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(88, 166, 255, 0.09), transparent 30rem),
+    radial-gradient(circle at 82% 88%, rgba(63, 185, 80, 0.055), transparent 28rem),
+    var(--background);
+  color: var(--info);
+  font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
   font-size: var(--font-size);
 }
 
-body::before {
-  content: "";
-  position: fixed; 
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-size: cover;
-  opacity: 0.2; 
-  z-index: -1;
-}
-
-.container {
-  margin: var(--margin);
-}
-
-a {
-  color: var(--link);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-/* Settings Editor Styles */
-.settings-container {
-  margin: 15px 0;
-  padding: 10px;
-  background: var(--background);
-}
-
-.config-textarea {
-  width: 100%;
-  color: var(--info);
-  padding: 8px;
-  margin-bottom: 10px;  
-  resize: vertical;
-  min-height: 200px;
-  white-space: pre;
-  background: transparent;
-  outline: none;
-  border: none;
-  font-size: 1em;
-  text-decoration: none !important; 
-}
-
-.bg-wrapper {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -2;
-  overflow: hidden;
-}
-
-.bg-img {
+.app-shell {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
-  transition: opacity 1.5s ease;
-  opacity: 0;
 }
 
-.bg-img.loaded {
-  opacity: 1;
+.terminal-window {
+  width: 100%;
+  height: 100%;
+  background: transparent;
 }
+
+.terminal-body {
+  height: 100%;
+  overflow-y: auto;
+  padding: clamp(18px, 3vw, 40px);
+  scrollbar-width: thin;
+  scrollbar-color: #30363d transparent;
+}
+
+.terminal-body::-webkit-scrollbar { width: 8px; }
+.terminal-body::-webkit-scrollbar-thumb { background: #30363d; border-radius: 8px; }
+
+a { color: var(--link); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: currentColor; }
+
+.bg-wrapper { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+.bg-img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.bg-img.loaded { opacity: 1; }
 
 #background-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.8);
-  pointer-events: none;
+  inset: 0;
   z-index: -1;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: saturate(0.75);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  :root { --margin: 0px; }
+  .app-shell { padding: 0; }
+  .terminal-window { height: 100%; }
+  .terminal-body { height: 100%; padding: 16px 14px 20px; }
 }

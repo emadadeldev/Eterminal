@@ -7,27 +7,24 @@
 
 import { commands } from './getcmd.js';
 
-
 let isEditingConfig = false;
 const inputField = document.getElementById('input');
 const outputDiv = document.getElementById('output');
-let commandHistory = JSON.parse(localStorage.getItem('commandHistory')) || [];
-let commandHistoryIndex = -1; // To track the current position in the command history
+const terminalBody = document.getElementById('terminal-body');
 
-// Load command history on initialization
-commandHistory = JSON.parse(localStorage.getItem('commandHistory')) || [];
-commandHistoryIndex = commandHistory.length; 
-
+let commandHistory = [];
+try {
+    commandHistory = JSON.parse(localStorage.getItem('commandHistory')) || [];
+} catch {
+    commandHistory = [];
+}
+let commandHistoryIndex = commandHistory.length;
 
 const Welcome = [
-`
-     _____  __    _____ _____ ____  __  __ ___ _   _    _    _     
-    | ____| \\ \\  |_   _| ____|  _ \\|  \\/  |_ _| \\ | |  / \\  | |    
-    |  _|    \\ \\   | | |  _| | |_) | |\\/| || ||  \\| | / _ \\ | |    
-    | |___   / /   | | | |___|  _ <| |  | || || |\\  |/ ___ \\| |___ 
-    |_____| /_/    |_| |_____|_| \\_\\_|  |_|___|_| \\_/_/   \\_\\_____|
+`ETERMINAL
+A clean, fast terminal for your browser.
 
-    Type 'setconfig or sc' to customize Eterminal\n
+Type 'help' to see commands or 'setconfig' to personalize.
 `
 ];
 
@@ -37,7 +34,7 @@ const defaultConfig = {
     theme: "auto",
     background: "none",
     prompt: "emadadel@eterminal:~$",
-    promptcolor: "red",
+    promptcolor: "#79c0ff",
     tips: "true",
     margin: "50",
     searchEngine: "duckduckgo",
@@ -47,9 +44,24 @@ const defaultConfig = {
     }
   }
 
-// Load user config from localStorage or use default
-let userConfig = JSON.parse(localStorage.getItem('userConfig')) || {...defaultConfig};
-if (!userConfig.aliases) userConfig.aliases = {};
+// Load user config from localStorage or use defaults
+let userConfig = { ...defaultConfig };
+try {
+    const storedConfig = JSON.parse(localStorage.getItem('userConfig'));
+    if (storedConfig && typeof storedConfig === 'object') {
+        userConfig = {
+            ...defaultConfig,
+            ...storedConfig,
+            OpenCommands: {
+                ...defaultConfig.OpenCommands,
+                ...(storedConfig.OpenCommands || storedConfig.openCommands || {})
+            },
+            aliases: storedConfig.aliases || {}
+        };
+    }
+} catch (error) {
+    console.warn('Could not load saved configuration:', error);
+}
 
 // Function to load background asynchronously without blocking
 function loadBackgroundAsync() {
@@ -68,7 +80,11 @@ function loadBackgroundAsync() {
     }
     
     // Load image in background without blocking
-    requestIdleCallback(() => {
+    const schedule = window.requestIdleCallback
+        ? window.requestIdleCallback
+        : (callback) => window.setTimeout(callback, 50);
+
+    schedule(() => {
         const highRes = `https://picsum.photos/1920/1080?random=${Date.now()}`;
         
         const img = new Image();
@@ -167,6 +183,11 @@ function updatePrompt(newPrompt) {
 
 }
 
+function setEditingMode(editing) {
+    isEditingConfig = editing;
+    inputField.disabled = editing;
+}
+
 // Focus input field on click
 document.addEventListener("click", (event) => {
     const ignoredTags = ["INPUT", "TEXTAREA", "BUTTON", "A"];
@@ -183,6 +204,17 @@ inputField.addEventListener('keydown', function(event) {
         const userInput = inputField.value.trim();
         
         if (userInput) {
+            const promptText = document.querySelector('.prompt')?.textContent || '';
+            const echo = document.createElement('div');
+            echo.className = 'command-echo';
+            const echoPrompt = document.createElement('span');
+            echoPrompt.className = 'prompt';
+            echoPrompt.textContent = promptText;
+            const echoText = document.createElement('span');
+            echoText.textContent = userInput;
+            echo.append(echoPrompt, echoText);
+            outputDiv.appendChild(echo);
+
             const args = userInput.split(/\s+/).filter(arg => arg.length > 0);
             const commandKey = Object.keys(commands).find(
                 key => key.toLowerCase() === args[0].toLowerCase()
@@ -190,12 +222,10 @@ inputField.addEventListener('keydown', function(event) {
         
             processCommand(userInput);
         
-            if (commandKey) {
-                if (commandHistory[commandHistory.length - 1] !== userInput) {
-                    commandHistory.push(userInput);
-                    commandHistoryIndex = commandHistory.length;
-                    localStorage.setItem('commandHistory', JSON.stringify(commandHistory));
-                }
+            if (commandHistory[commandHistory.length - 1] !== userInput) {
+                commandHistory.push(userInput);
+                commandHistoryIndex = commandHistory.length;
+                localStorage.setItem('commandHistory', JSON.stringify(commandHistory));
             }
         }
 
@@ -214,6 +244,9 @@ inputField.addEventListener('keydown', function(event) {
             commandHistoryIndex++;
             inputField.value = commandHistory[commandHistoryIndex];
             inputField.setSelectionRange(inputField.value.length, inputField.value.length);
+        } else {
+            commandHistoryIndex = commandHistory.length;
+            inputField.value = '';
         }
         event.preventDefault();
     } else if (event.key === 'Tab') {
@@ -263,7 +296,8 @@ function processCommand(input) {
             defaultConfig,
             applyTheme,
             updatePrompt,
-            outputDiv
+            outputDiv,
+            setEditingMode
         });
 
         if (result instanceof Promise) {
@@ -285,21 +319,19 @@ function displayOutput(output, level = "info") {
     outputLine.className = level;
     
     if (typeof output === 'string' || output instanceof String) {
-
-        // regex: title + url
-        const urlRegex = /(.*?)(https?:\/\/[^\s]+)/g;
-
-        const safeText = output
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-
-        outputLine.innerHTML = safeText.replace(urlRegex, (_, title, url) => {
-
-            const cleanTitle = title.trim() || url;
-
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${cleanTitle}</a>`;
-        });
-
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        let lastIndex = 0;
+        for (const match of String(output).matchAll(urlRegex)) {
+            outputLine.appendChild(document.createTextNode(String(output).slice(lastIndex, match.index)));
+            const link = document.createElement('a');
+            link.href = match[0];
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = match[0];
+            outputLine.appendChild(link);
+            lastIndex = match.index + match[0].length;
+        }
+        outputLine.appendChild(document.createTextNode(String(output).slice(lastIndex)));
     } else if (output instanceof HTMLElement) {
         outputLine.appendChild(output);
     } else {
@@ -307,7 +339,7 @@ function displayOutput(output, level = "info") {
     }
 
     outputDiv.appendChild(outputLine);
-    outputDiv.scrollTop = outputDiv.scrollHeight;
+    terminalBody.scrollTop = terminalBody.scrollHeight;
 }
 
 // Get matching commands
