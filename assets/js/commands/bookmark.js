@@ -1,58 +1,101 @@
-function bookmark(args, { displayOutput }) {
+function createBookmarkLink(bookmark) {
+    const item = document.createElement('li');
+    item.className = 'bookmark-item';
 
-    if (typeof chrome === "undefined" || !chrome.bookmarks) {
-        return displayOutput(
-            "Bookmarks feature only works in browser extensions",
-            "error",
-            "1"
+    const link = document.createElement('a');
+    link.href = bookmark.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = bookmark.title || bookmark.url;
+    link.title = bookmark.url;
+
+    item.appendChild(link);
+    return item;
+}
+
+function createBookmarkFolder(folder, expanded = false) {
+    const item = document.createElement('li');
+    item.className = 'bookmark-folder';
+
+    const details = document.createElement('details');
+    details.open = expanded;
+
+    const summary = document.createElement('summary');
+    summary.textContent = folder.title || 'Untitled folder';
+    details.appendChild(summary);
+
+    const children = document.createElement('ul');
+    for (const child of folder.children || []) {
+        children.appendChild(
+            child.url
+                ? createBookmarkLink(child)
+                : createBookmarkFolder(child)
         );
     }
 
-    // =========================
-    // SEARCH MODE
-    // =========================
-    if (args[0] === "-s" && args.length > 1) {
-        const searchQuery = args.slice(1).join(" ").toLowerCase();
+    if (children.childElementCount) {
+        details.appendChild(children);
+    } else {
+        summary.classList.add('bookmark-empty-folder');
+    }
 
-        chrome.bookmarks.search(searchQuery, (results) => {
-            const filtered = results.filter(b => b.url);
-
-            const output = filtered
-                .map(b => `${b.title} ${b.url}\n`)
-                .join("");
-
-            displayOutput(output || "No results found", "info", "1");
-        });
-
-        return;
+    item.appendChild(details);
+    return item;
 }
 
-    // =========================
-    // TREE MODE
-    // =========================
-    chrome.bookmarks.getTree((bookmarkTree) => {
+function bookmark(args, { displayOutput }) {
+    if (typeof chrome === 'undefined' || !chrome.bookmarks) {
+        return displayOutput(
+            'Bookmarks are only available in the browser extension.',
+            'error'
+        );
+    }
 
-    const formatBookmarks = (nodes) => {
-        let output = "";
-
-        nodes.forEach(node => {
-
-            if (node.url) {
-                output += `${node.title} ${node.url}\n`;
+    if (args[0] === '-s' && args.length > 1) {
+        const query = args.slice(1).join(' ');
+        chrome.bookmarks.search(query, (results) => {
+            if (chrome.runtime.lastError) {
+                displayOutput(`Could not search bookmarks: ${chrome.runtime.lastError.message}`, 'error');
+                return;
             }
 
-            if (node.children) {
-                output += formatBookmarks(node.children);
+            const bookmarks = results.filter(bookmark => bookmark.url);
+            if (!bookmarks.length) {
+                displayOutput('No bookmarks found.', 'info');
+                return;
             }
+
+            const list = document.createElement('ul');
+            list.className = 'bookmark-tree bookmark-search-results';
+            bookmarks.forEach(bookmark => list.appendChild(createBookmarkLink(bookmark)));
+            displayOutput(list, 'info');
         });
+        return;
+    }
 
-        return output;
-    };
+    chrome.bookmarks.getTree((bookmarkTree) => {
+        if (chrome.runtime.lastError) {
+            displayOutput(`Could not load bookmarks: ${chrome.runtime.lastError.message}`, 'error');
+            return;
+        }
 
-    const result = formatBookmarks(bookmarkTree[0].children || []);
+        const rootFolders = bookmarkTree[0]?.children || [];
+        if (!rootFolders.length) {
+            displayOutput('No bookmarks found.', 'info');
+            return;
+        }
 
-    displayOutput(result || "No bookmarks found", "info");
-});
+        const tree = document.createElement('ul');
+        tree.className = 'bookmark-tree';
+        rootFolders.forEach(folder => {
+            tree.appendChild(
+                folder.url
+                    ? createBookmarkLink(folder)
+                    : createBookmarkFolder(folder, true)
+            );
+        });
+        displayOutput(tree, 'info');
+    });
 }
 
 export default bookmark;

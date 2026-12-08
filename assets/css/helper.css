@@ -49,3 +49,65 @@
 .btn:hover { background: #30363d; }
 .btn-save { border-color: rgba(63, 185, 80, 0.5); color: #7ee787; }
 .btn-cancel { color: var(--muted); }
+
+.bookmark-tree {
+  list-style: none;
+  margin: 4px 0 8px;
+  padding-left: 0;
+}
+
+.bookmark-tree ul {
+  list-style: none;
+  margin: 2px 0 4px 10px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(139, 148, 158, 0.24);
+}
+
+.bookmark-tree li {
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.bookmark-tree summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: #e3b341;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bookmark-tree summary:hover {
+  background: rgba(240, 246, 252, 0.06);
+}
+
+.bookmark-tree summary::marker {
+  color: var(--muted);
+}
+
+.bookmark-tree .bookmark-empty-folder {
+  color: var(--muted);
+  cursor: default;
+}
+
+.bookmark-tree .bookmark-empty-folder::marker {
+  content: "";
+}
+
+.bookmark-item a {
+  display: inline-block;
+  max-width: min(100%, 900px);
+  overflow-wrap: anywhere;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.bookmark-item a:hover {
+  background: rgba(88, 166, 255, 0.08);
+  border-bottom-color: transparent;
+}
+
+.bookmark-search-results .bookmark-item {
+  padding-left: 10px;
+}
